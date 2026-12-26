@@ -72,11 +72,11 @@ func _ready() -> void:
 	if ClassDB.class_exists("PotatoProfile"):
 		ui_label.text = "Brand: %s | Author: %s\nRenderer: %s (%s)\nCPU cores: %d | CPU: %s\nBaseline: %s" % [
 			PotatoProfile.get_brand(), PotatoProfile.get_author(),
-			OS.get_current_rendering_method(), OS.get_current_rendering_driver_name(),
+			RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(),
 			OS.get_processor_count(), OS.get_processor_name(), PotatoProfile.get_cpu_baseline()
 		]
 	else:
-		ui_label.text = "Renderer: %s (%s)" % [OS.get_current_rendering_method(), OS.get_current_rendering_driver_name()]
+		ui_label.text = "Renderer: %s (%s)" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name()]
 
 var verify_frames: int = 0
 var verify_shot_path: String = ""

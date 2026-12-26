@@ -1,5 +1,11 @@
 ; Engine configuration file.
-; Potato Engine by vamjoke - low-spec demo project
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
@@ -13,11 +19,3 @@ config/icon="res://icon.svg"
 
 window/size/viewport_width=960
 window/size/viewport_height=540
-
-[rendering]
-
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
-gl_compatibility/driver="opengl3"
-anti_aliasing/quality/msaa_3d=0
-lights_and_shadows/directional_shadow/size=1024

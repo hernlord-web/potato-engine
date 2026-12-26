@@ -1,0 +1,6 @@
+6d3b77f294a95ad2bb592a87da89201d
+::res://::1798255593
+export_presets.cfg::TextFile::-1::1798251677::0::1::::<><><>0<>0<><>::
+icon.svg::CompressedTexture2D::5984480142928185638::1798251539::1798255595::1::::<><><>0<>0<>cac79a4beb6faf67348bb0e9b0925877<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+main.gd::GDScript::1122800676024635805::1798255556::0::1::::<>Node3D<><>0<>0<><>::
+main.tscn::PackedScene::-1::1798251539::0::1::::<><><>0<>0<><>::res://main.gd

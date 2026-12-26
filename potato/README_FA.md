@@ -60,3 +60,21 @@ print(PotatoProfile.get_hardware_report())
 
 ## ساخته شدن با احترام به لایسنس
 Potato Engine تحت لایسنس آزاد **MIT** و بر پایهٔ Godot Engine منتشر شده است. تمام اعلامیه‌های کپی‌رایت خوان لینیتسکی (Juan Linietsky)، آریل منزور (Ariel Manzur) و مشارکت‌کنندگان Godot و کتابخانه‌های جانبی حفظ شده است. نام توسعه‌دهندهٔ این نسخهٔ سفارشی **vamjoke** است.
+
+---
+
+## بخش اعتبارسنجی و تست واقعی انجام‌شده
+- **بررسی دستورات اسمبلی:** از ۲۰ میلیون دستور داخل `PotatoEngine.exe`، **صفر دستور AVX/VEX، صفر SSE4.2 و صفر POPCNT** وجود دارد. تنها تعداد محدودی دستور BMI2 در کدهای کتابخانهٔ zstd یافت شد که فقط با تست CPUID و فقط روی پردازنده‌های دارای BMI2 اجرا می‌شوند و روی E8500 هرگز فراخوانی نمی‌شوند.
+- **اجرای واقعی ویندوز در Wine:** نسخهٔ اجرایی ویندوز (`PotatoEngine.exe`) تست شد و بدون خطا اجرا شد؛ تست کامل ماژول‌های موتور، متن فارسی (RTL)، ذخیره و بارگذاری تصاویر، رمزنگاری و فیزیک ۳بعدی همگی با موفقیت پاس شدند (`POTATO_RUNTIME_VERIFY_OK`).
+- **اجرای گرافیکی و ادیتور:** هم دموی سه‌بعدی و هم خود محیط ادیتور با رندر `gl_compatibility` (OpenGL Compatibility) اجرا شدند و خروجی تصویر واقعی گرفته شد.
+- **خروجی گرفتن پروژه (Export):** خروجی گرفتن بازی ویندوز با تمپلیت‌های از قبل نصب‌شده درون همان پوشه تست شد و فایل بازی خروجی هم بدون هیچ خطایی اجرا و رندر شد.
+- **اصلاح کرش Wine ویندوز در `install_iat_hook`:** باگ بالقوه‌ای که با `VirtualProtect` با مقدار NULL رخ می‌داد نیز اصلاح شد تا در Wine و ویندوز پایدار اجرا شود.
+
+تصویر خروجی واقعی دمو:
+`https://github.com/hernlord-web/potato-engine/raw/main/potato/docs/demo_screenshot.png`
+
+لینک مستقیم دانلود نسخهٔ کامل ZIP:
+`https://github.com/hernlord-web/potato-engine/releases/download/potato-v1.0.0/PotatoEngine-Windows-x86_64.zip`
+
+لینک مستقیم دانلود تک‌فایلی ادیتور EXE:
+`https://github.com/hernlord-web/potato-engine/releases/download/potato-v1.0.0/PotatoEngine.exe`

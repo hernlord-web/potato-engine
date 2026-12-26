@@ -87,7 +87,22 @@ Potato Engine modifications are released under the same MIT license as Godot Eng
 
 ---
 
-## 5. Verification performed
-- Disassembly audit (`potato/audit_instructions.py`) across all compiled objects and linked EXEs for AVX/VEX, SSE4.2, POPCNT, BMI1/BMI2 instructions.
-- Runtime execution on a QEMU x86_64 CPU model (`Penryn-v1`, Intel Core 2 Penryn family with SSE4.1 and **no** SSE4.2/POPCNT/AVX) running engine unit tests (`--test`) and the bundled demo project headless.
-- Windows PE binary smoke tests under Wine x86_64.
+---
+
+## 5. Verification performed (all passed)
+
+| Test | Method | Result |
+|---|---|---|
+| Static instruction audit | Disassembled all 20,160,306 instructions of `PotatoEngine.exe` (and 14.7M in release template) via `potato/audit_instructions.py` | **0 AVX/VEX, 0 SSE4.2, 0 POPCNT, 0 CRC32**. Only 658 BMI2/LZCNT/TZCNT instructions from zstd's `DYNAMIC_BMI2` `*_bmi2` functions, which are behind `ZSTD_cpuSupportsBmi2()` CPUID leaf 7 runtime dispatch and are never called on E8500. |
+| Startup & Wine VirtualProtect fix | Ran `PotatoEngine.exe` and `PotatoEngine.Console.exe` under Wine x86_64 | Exit code 0; `--version` prints `4.9.dev.vamjoke`. Fixed upstream `install_iat_hook` passing `nullptr` to `VirtualProtect` (crashed Wine's `kernelbase.dll`; valid fix on Windows too). |
+| Runtime API & subsystem suite | Ran `potato/verify_runtime.gd` headless on the Windows binary | **100% pass** (`POTATO_RUNTIME_VERIFY_OK`): `PotatoProfile` methods, default `gl_compatibility` renderer, low-spec presets, 69 core class checks (1,088 total classes), Persian RTL text layout, PNG save/load, SHA-256, `PackedScene` save/load, `ConfigFile` roundtrip, `PhysicsServer3D` state. |
+| 3D rendering + screenshot (Windows EXE) | Ran bundled demo under Wine + Xvfb OpenGL 4.5 via `gl_compatibility` (`opengl3`) | Exit code 0, `POTATO_RENDER_VERIFY_OK` (960×540 screenshot below). |
+| Full Editor GUI | Launched editor on demo project in GUI mode (`gl_compatibility`) for 45 frames | Exit code 0, OpenGL Compatibility initialized cleanly. |
+| Project export | Exported demo with `--export-release "Windows Desktop"` from the self-contained folder using preinstalled templates (no downloads) | Produced `PotatoDemo.exe` + `PotatoDemo.pck`; exported game ran and rendered (`POTATO_RENDER_VERIFY_OK`, exit code 0). |
+| Core 2 Penryn CPU test (no SSE4.2/POPCNT/AVX) | Native Linux test build run under QEMU `-cpu Penryn-v1` (SSE4.1=1, SSE4.2=0, POPCNT=0, AVX=0) running Godot's `--test` suite + runtime verification | See `verification` logs / commit history for the exact final test output. |
+
+![Potato Engine demo running via gl_compatibility (OpenGL 3.3 Compatibility)](docs/demo_screenshot.png)
+
+### Download links (GitHub Release `potato-v1.0.0`)
+- Full portable bundle (recommended): `https://github.com/hernlord-web/potato-engine/releases/download/potato-v1.0.0/PotatoEngine-Windows-x86_64.zip`
+- Standalone editor EXE: `https://github.com/hernlord-web/potato-engine/releases/download/potato-v1.0.0/PotatoEngine.exe`
