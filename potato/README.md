@@ -99,7 +99,7 @@ Potato Engine modifications are released under the same MIT license as Godot Eng
 | 3D rendering + screenshot (Windows EXE) | Ran bundled demo under Wine + Xvfb OpenGL 4.5 via `gl_compatibility` (`opengl3`) | Exit code 0, `POTATO_RENDER_VERIFY_OK` (960×540 screenshot below). |
 | Full Editor GUI | Launched editor on demo project in GUI mode (`gl_compatibility`) for 45 frames | Exit code 0, OpenGL Compatibility initialized cleanly. |
 | Project export | Exported demo with `--export-release "Windows Desktop"` from the self-contained folder using preinstalled templates (no downloads) | Produced `PotatoDemo.exe` + `PotatoDemo.pck`; exported game ran and rendered (`POTATO_RENDER_VERIFY_OK`, exit code 0). |
-| Core 2 Penryn CPU test (no SSE4.2/POPCNT/AVX) | Native Linux test build run under QEMU `-cpu Penryn-v1` (SSE4.1=1, SSE4.2=0, POPCNT=0, AVX=0) running Godot's `--test` suite + runtime verification | See `verification` logs / commit history for the exact final test output. |
+| Core 2 Penryn CPU test (no SSE4.2/POPCNT/AVX) | Native Linux test build run under QEMU `-cpu Penryn-v1` (SSE4.1=1, SSE4.2=0, POPCNT=0, AVX=0) running Godot's `--test` suite + runtime verification | **1,460 / 1,460 test cases passed, 530,420 / 530,420 assertions passed, 0 failed** (`Status: SUCCESS!`); runtime GDScript verification also passed under `Penryn-v1`. |
 
 ![Potato Engine demo running via gl_compatibility (OpenGL 3.3 Compatibility)](docs/demo_screenshot.png)
 
