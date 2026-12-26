@@ -79,3 +79,13 @@ Potato Engine تحت لایسنس آزاد **MIT** و بر پایهٔ Godot Engi
 
 لینک مستقیم دانلود تک‌فایلی ادیتور EXE:
 `https://github.com/hernlord-web/potato-engine/releases/download/potato-v1.0.0/PotatoEngine.exe`
+
+---
+
+## حالت اجرای DirectX (موتور ANGLE) — نسخهٔ ۱.۱
+از نسخهٔ ۱.۱ موتور Potato Engine علاوه بر درایور پیش‌فرض OpenGL 3.3، از **درایور `opengl3_angle`** هم پشتیبانی می‌کند که کدهای شیدر را به HLSL ترجمه کرده و روی کارت گرافیک شما از طریق API شرکت مایکروسافت (**Direct3D 11 در سطح Feature Level 10_0** — همان سطح سخت‌افزاری DirectX 10 کارت ۹۴۰۰ GT) اجرا می‌کند.
+
+- **برای اجرا با DirectX:** درون پوشهٔ کامل برنامه روی فایل `Start_Potato_Engine_DirectX.bat` دابل‌کلیک کنید، یا این دستور را اجرا کنید:
+  `PotatoEngine.exe --rendering-method gl_compatibility --rendering-driver opengl3_angle`
+- **نکتهٔ مهم سخت‌افزاری:** کارت GeForce 9400 GT در سخت‌افزار خود حداکثر از **DirectX 10.0 (Shader Model 4.0)** و **OpenGL 3.3** پشتیبانی می‌کند و نمی‌تواند به DirectX 11 یا Vulkan ارتقا یابد. درایور پیش‌فرض OpenGL 3.3 روی این کارت سریع‌تر است، اما در صورت مشکل درایور انویدیا می‌توانید از حالت DirectX (ANGLE) استفاده کنید.
+- تمام کتابخانه‌های ANGLE از سورس با تنظیمات SSE4.1 (بدون POPCNT و SSE4.2 و AVX) کامپایل شده‌اند تا روی پردازندهٔ E8500 شما کرش نکنند.

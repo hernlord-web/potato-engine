@@ -89,6 +89,26 @@ Potato Engine modifications are released under the same MIT license as Godot Eng
 
 ---
 
+## DirectX-backed rendering (ANGLE `opengl3_angle`) — added in v1.1.0
+
+Potato Engine includes **two** GPU backends inside `gl_compatibility`:
+
+1. **`opengl3` (default — native OpenGL 3.3):** Talks directly to NVIDIA's OpenGL driver. This is the fastest and most stable option on a GeForce 9400 GT and already uses the card's **full hardware feature set (Shader Model 4.0 / DirectX 10 generation)**.
+2. **`opengl3_angle` (ANGLE on Direct3D):** Translates OpenGL ES 3.0 shaders to HLSL and executes them through Microsoft's **Direct3D** API (ANGLE's D3D11 backend runs at **Feature Level 10_0** on a DirectX 10 GPU like the 9400 GT). Potato Engine enables ANGLE's `allowES3OnFL100` override so GLES 3.0 contexts work on FL10_0 hardware.
+
+**Why ANGLE was compiled from source for Potato Engine:** Godot's official prebuilt ANGLE binaries are built with `-msse4.2` and contain unconditional `POPCNT` and `PCMPGTQ` instructions that crash a Core 2 Duo E8500. Potato Engine rebuilds ANGLE with `-march=core2 -msse4.1 -mno-sse4.2 -mno-popcnt` (`potato/build_angle_sse41.sh`) and verifies zero SSE4.2/POPCNT/AVX instructions in the resulting libraries.
+
+### How to use DirectX/ANGLE mode
+- **Editor / project run:** run `Start_Potato_Engine_DirectX.bat` (in the full ZIP), or pass:
+  ```
+  PotatoEngine.exe --rendering-method gl_compatibility --rendering-driver opengl3_angle
+  ```
+- **Project default:** Project Settings → Rendering → GL Compatibility → **Driver (Windows)** = `opengl3_angle` (or set `rendering/gl_compatibility/driver.windows="opengl3_angle"` in `project.godot`). Exported games can use it too, since the export templates also include ANGLE.
+
+> **Hardware truth:** GeForce 9400 GT hardware is **Direct3D 10.0 (SM 4.0)** and **OpenGL 3.3** maximum. It cannot run DirectX 11/12 or Vulkan. A native "Direct3D 10" backend does not exist in Godot 4; ANGLE's D3D backend above is the supported way to use a Microsoft Direct3D API on this card.
+
+---
+
 ## 5. Verification performed (all passed)
 
 | Test | Method | Result |

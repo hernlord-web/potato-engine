@@ -46,6 +46,15 @@ Vector<EGLAttrib> GLManagerANGLE_Windows::_get_platform_display_attributes() con
 	Vector<EGLAttrib> ret;
 	ret.push_back(EGL_PLATFORM_ANGLE_TYPE_ANGLE);
 	ret.push_back(EGL_PLATFORM_ANGLE_TYPE_D3D11_ANGLE);
+	// Potato Engine by vamjoke: allow OpenGL ES 3.0 contexts on Direct3D Feature Level 10_0
+	// GPUs (such as GeForce 9400 GT, DirectX 10 / SM 4.0). Without this override ANGLE's
+	// D3D11 backend only exposes ES 2.0 on FL10_0 hardware.
+	static const char *potato_enabled_features[] = {
+		"allowES3OnFL100",
+		nullptr,
+	};
+	ret.push_back(EGL_FEATURE_OVERRIDES_ENABLED_ANGLE);
+	ret.push_back(reinterpret_cast<EGLAttrib>(potato_enabled_features));
 	ret.push_back(EGL_NONE);
 
 	return ret;

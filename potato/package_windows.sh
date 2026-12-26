@@ -57,6 +57,14 @@ set __GL_THREADED_OPTIMIZATIONS=0
 start "Potato Engine (Safe GL)" "%~dp0PotatoEngine.exe" --rendering-method gl_compatibility --rendering-driver opengl3
 BAT
 
+cat > "$DIST/Start_Potato_Engine_DirectX.bat" <<'BAT'
+@echo off
+rem Potato Engine by vamjoke - DirectX-backed rendering via ANGLE (GLES 3.0 -> Direct3D 11 at Feature Level 10_0).
+rem Fallback if the native OpenGL 3.3 driver is missing or misbehaving on your GeForce 9400 GT.
+cd /d "%~dp0"
+start "Potato Engine (DirectX / ANGLE)" "%~dp0PotatoEngine.exe" --rendering-method gl_compatibility --rendering-driver opengl3_angle
+BAT
+
 cd dist
 rm -f PotatoEngine-Windows-x86_64.zip
 zip -qr PotatoEngine-Windows-x86_64.zip PotatoEngine-Windows-x86_64

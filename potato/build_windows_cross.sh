@@ -13,7 +13,7 @@ JOBS="${JOBS:-4}"
 
 COMMON=(
     platform=windows arch=x86_64 use_mingw=yes lto=none debug_symbols=no tests=no
-    scu_build=yes scu_limit=6 d3d12=no angle=no accesskit=no
+    scu_build=yes scu_limit=6 d3d12=no angle=yes accesskit=no
 )
 
 echo ">>> [1/3] Building Potato Engine editor for Windows x86_64..."
