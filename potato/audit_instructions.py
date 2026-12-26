@@ -7,6 +7,15 @@ PCMPxSTRx, PCMPGTQ), BMI1/BMI2, FMA, etc.
 
 Note: VEX instructions starting with 'v' are counted explicitly; legacy non-VEX user-mode
 mnemonics starting with 'v' (verr/verw) are reported separately and allowed.
+
+Expected CPUID-gated multiversioning hits in full builds (never executed on E8500):
+- thirdparty/zstd DYNAMIC_BMI2 `*_bmi2` functions (shlx/shrx/bzhi/andn/rorx/sarx/lzcnt/tzcnt):
+  dispatched only when `ZSTD_cpuSupportsBmi2()` CPUID leaf 7 EBX bit 8 is set (STATIC_BMI2=0).
+- thirdparty/meshoptimizer `vertexcodec.cpp` `__attribute__((target("ssse3,popcnt")))` decoders:
+  dispatched only when CPUID reports both SSSE3 and POPCNT.
+
+Static instruction counts alone do not distinguish dispatched vs unconditional code;
+Potato Engine validates execution under QEMU `-cpu Penryn-v1` (SSE4.1 only, no SSE4.2/POPCNT/AVX/BMI).
 """
 import argparse
 import collections

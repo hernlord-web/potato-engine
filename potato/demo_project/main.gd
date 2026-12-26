@@ -78,12 +78,31 @@ func _ready() -> void:
 	else:
 		ui_label.text = "Renderer: %s (%s)" % [OS.get_current_rendering_method(), OS.get_current_rendering_driver_name()]
 
+var verify_frames: int = 0
+var verify_shot_path: String = ""
+
 func _process(delta: float) -> void:
 	elapsed += delta
 	if potato_mesh:
 		potato_mesh.rotation.y += delta * 0.8
 		potato_mesh.position.y = sin(elapsed * 2.0) * 0.15
 	fps_label.text = "FPS: %d | Press ESC to quit" % Engine.get_frames_per_second()
+
+	if verify_shot_path.is_empty():
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--potato-verify-shot="):
+				verify_shot_path = arg.get_slice("=", 1)
+	elif DisplayServer.get_name() != "headless":
+		verify_frames += 1
+		if verify_frames >= 20:
+			var img := get_viewport().get_texture().get_image()
+			if img != null and not img.is_empty():
+				img.save_png(verify_shot_path)
+				print("POTATO_RENDER_VERIFY_OK saved=", verify_shot_path, " size=", img.get_size())
+				get_tree().quit(0)
+			else:
+				printerr("POTATO_RENDER_VERIFY_FAILED empty viewport image")
+				get_tree().quit(2)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:

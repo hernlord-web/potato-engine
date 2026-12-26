@@ -2932,7 +2932,8 @@ LPVOID install_iat_hook(const String &p_target, const String &p_module, const St
 						LPVOID old_func = (LPVOID)first_thunk->u1.Function;
 						first_thunk->u1.Function = (DWORD_PTR)p_hook_func;
 
-						VirtualProtect((LPVOID)(&first_thunk->u1.Function), 8, old_protect, nullptr);
+						// Potato Engine: pass a valid old_protect pointer (Wine and strict Windows checks require non-null).
+						VirtualProtect((LPVOID)(&first_thunk->u1.Function), 8, old_protect, &old_protect);
 						return old_func;
 					}
 					original_first_thunk++;
