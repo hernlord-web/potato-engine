@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<class name="PotatoProfile" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>Metadata and low-spec hardware helpers for Potato Engine by vamjoke.</brief_description>
+	<description>PotatoProfile exposes branding, CPU baseline requirements, and low-spec rendering presets for the Potato Engine fork of Godot. All standard engine classes and functions remain implemented.</description>
+	<methods>
+		<method name="apply_low_spec_preset" qualifiers="static">
+			<return type="null" />
+			<description>Applies low-spec rendering defaults in memory without overwriting project.godot.</description>
+		</method>
+		<method name="get_author" qualifiers="static">
+			<return type="String" />
+			<description>Returns the Potato Engine author name (vamjoke).</description>
+		</method>
+		<method name="get_brand" qualifiers="static">
+			<return type="String" />
+			<description>Returns the engine brand name (Potato Engine).</description>
+		</method>
+		<method name="get_cpu_baseline" qualifiers="static">
+			<return type="String" />
+			<description>Describes the minimum x86 CPU instruction set baseline.</description>
+		</method>
+		<method name="get_hardware_report" qualifiers="static">
+			<return type="Dictionary" />
+			<description>Returns a dictionary with CPU, memory, and active renderer details.</description>
+		</method>
+		<method name="get_recommended_driver" qualifiers="static">
+			<return type="String" />
+			<description>Returns the recommended rendering driver (opengl3).</description>
+		</method>
+		<method name="get_recommended_renderer" qualifiers="static">
+			<return type="String" />
+			<description>Returns the recommended rendering method (gl_compatibility).</description>
+		</method>
+		<method name="get_upstream" qualifiers="static">
+			<return type="String" />
+			<description>Returns upstream project attribution.</description>
+		</method>
+	</methods>
+</class>

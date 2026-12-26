@@ -1,0 +1,23 @@
+; Engine configuration file.
+; Potato Engine by vamjoke - low-spec demo project
+config_version=5
+
+[application]
+
+config/name="Potato Engine Demo by vamjoke"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.9", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+gl_compatibility/driver="opengl3"
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=1024
