@@ -601,9 +601,37 @@ String EditorExportPlatform::find_export_template(const String &p_template_file_
 		return template_path;
 	}
 
+	// Potato Engine by vamjoke: offline fallback.
+	//
+	// The self-contained (portable) distribution ships every export template it supports, so
+	// the lookup above normally always succeeds. But a user may drop the editor next to a
+	// folder of templates, or move `export_templates/` around. Rather than failing the export
+	// outright, look for the template in a few well-known offline locations:
+	//
+	//   1. `<editor dir>/export_templates/<version>/<file>`  (bundled next to the executable)
+	//   2. `<editor dir>/editor_data/export_templates/<version>/<file>` (self-contained folder)
+	//   3. `<editor dir>/../export_templates/<version>/<file>` (sibling folder)
+	//
+	// This keeps the engine fully functional with no network access, which is a hard
+	// requirement for Potato Engine's offline workflow.
+	static const char *const offline_roots[] = {
+		".",
+		"editor_data",
+		"..",
+		nullptr,
+	};
+	String editor_dir = EditorPaths::get_singleton()->get_data_dir();
+	for (int i = 0; offline_roots[i] != nullptr; i++) {
+		String base = editor_dir.path_join(offline_roots[i]).path_join("export_templates").path_join(current_version).path_join(p_template_file_name);
+		if (FileAccess::exists(base)) {
+			return base;
+		}
+	}
+
 	// Not found.
 	if (r_err) {
 		*r_err += TTR("No export template found at the expected path:") + "\n" + template_path + "\n";
+		*r_err += TTR("Potato Engine ships its export templates inside the portable folder, so this usually means the `editor_data/export_templates` folder was moved or deleted. Re-extract the engine ZIP to restore it.") + "\n";
 	}
 	return String();
 }

@@ -941,8 +941,16 @@ def configure_mingw(env: "SConsEnvironment"):
         env.Append(CPPDEFINES=["GLES3_ENABLED"])
         if env["angle"]:
             angle_path = env["angle_libs"] + "-" + env["arch"] + ("-llvm" if env["use_llvm"] else "-gcc")
+            # Potato Engine by vamjoke: also accept a local, prebuilt ANGLE library folder next to
+            # the engine sources (bin/angle_libs-<arch>-gcc) when the Godot build_deps folder is
+            # not populated. This is what potato/build_angle_sse41.sh produces for the
+            # SSE4.1-only (Core 2 Duo E8500) Direct3D backend.
             if not os.path.exists(angle_path):
                 angle_path = env["angle_libs"]
+            if not os.path.exists(angle_path):
+                local_angle_path = os.path.normpath(os.path.join(methods.base_folder, "bin", "angle_libs-" + env["arch"] + "-gcc"))
+                if os.path.exists(local_angle_path):
+                    angle_path = local_angle_path
             if os.path.exists(angle_path):
                 env.Prepend(CPPPATH=["#thirdparty/angle/include"])
                 env.AppendUnique(CPPDEFINES=["ANGLE_ENABLED", "EGL_STATIC"])
@@ -954,6 +962,14 @@ def configure_mingw(env: "SConsEnvironment"):
                         "ANGLE.windows." + env["arch"],
                     ]
                 )
+                # Potato Engine: the 32-bit ANGLE archives were compiled with the win32-threads
+                # i686 GCC (whose libstdc++ references __gthr_win32_* from libgcc). The engine
+                # itself is linked with the posix-threads i686 GCC, so pull in the small win32
+                # gthr shim shipped next to the archives (libgthr_win32_compat.windows.x86_32.a).
+                if env["arch"] == "x86_32" and os.path.exists(
+                    os.path.join(angle_path, "libgthr_win32_compat.windows.x86_32.a")
+                ):
+                    env.Append(LIBS=["gthr_win32_compat.windows.x86_32"])
                 env.Append(LIBS=["dxgi", "d3d9", "d3d11"])
             else:
                 print_warning(

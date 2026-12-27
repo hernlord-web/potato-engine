@@ -70,7 +70,11 @@ String PotatoProfile::get_recommended_renderer() {
 }
 
 String PotatoProfile::get_recommended_driver() {
-	return "opengl3";
+	// Potato Engine 1.2.0: on Windows the recommended driver is `opengl3_angle`, which runs the
+	// Compatibility renderer through ANGLE's Direct3D 11 backend at Direct3D Feature Level
+	// 10_0. That is the only path that works on a GeForce 9400 GT (DirectX 10 / SM 4.0) without
+	// requiring a legacy NVIDIA OpenGL 3.3 driver to be installed.
+	return "opengl3_angle";
 }
 
 Dictionary PotatoProfile::get_hardware_report() {
@@ -96,22 +100,56 @@ void PotatoProfile::apply_low_spec_preset() {
 	// Set values in memory without writing project.godot on disk.
 	struct SettingValue {
 		const char *name;
-		int value;
+		int int_value;
+		double float_value;
 	};
+	// Tuned for an Intel Core 2 Duo E8500 (2 cores, no AVX), 6 GB RAM, a mechanical HDD and a
+	// GeForce 9400 GT (DirectX 10 / SM 4.0, 512 MB VRAM, no hardware MSAA on the D3D path).
 	static const SettingValue values[] = {
-		{ "rendering/anti_aliasing/quality/msaa_3d", 0 },
-		{ "rendering/anti_aliasing/quality/msaa_2d", 0 },
-		{ "rendering/lights_and_shadows/directional_shadow/size", 1024 },
-		{ "rendering/lights_and_shadows/directional_shadow/size.mobile", 1024 },
-		{ "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", 0 },
-		{ "rendering/lights_and_shadows/positional_shadow/atlas_size", 1024 },
-		{ "rendering/lights_and_shadows/positional_shadow/atlas_size.mobile", 1024 },
-		{ "rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality", 0 },
-		{ "rendering/textures/default_filters/anisotropic_filtering_level", 1 },
+		// Anti-aliasing: MSAA is not available at Feature Level 10_0 and is very slow on a 9400 GT.
+		{ "rendering/anti_aliasing/quality/msaa_3d", 0, 0.0 },
+		{ "rendering/anti_aliasing/quality/msaa_2d", 0, 0.0 },
+		// Shadows: tiny atlas, hard filters, no soft shadows.
+		{ "rendering/lights_and_shadows/directional_shadow/size", 1024, 0.0 },
+		{ "rendering/lights_and_shadows/directional_shadow/size.mobile", 1024, 0.0 },
+		{ "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", 0, 0.0 },
+		{ "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile", 0, 0.0 },
+		{ "rendering/lights_and_shadows/positional_shadow/atlas_size", 1024, 0.0 },
+		{ "rendering/lights_and_shadows/positional_shadow/atlas_size.mobile", 1024, 0.0 },
+		{ "rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality", 0, 0.0 },
+		{ "rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality.mobile", 0, 0.0 },
+		// Textures: the 9400 GT has 512 MB of VRAM, so keep the default texture budget modest and
+		// avoid the anisotropic filtering cost, which is not worth it on that card.
+		{ "rendering/textures/default_filters/anisotropic_filtering_level", 1, 0.0 },
+		{ "rendering/textures/default_filters/texture_mipmap_bias", 0, 0.0 },
+		{ "rendering/batching/batch_uses_gpu_buffer", 0, 0.0 },
+		// Scaling: every extra full-screen pass costs fill rate on a 9400 GT.
+		{ "rendering/scaling_3d/scale", 0, 1.0 },
+		{ "rendering/scaling_3d/mode", 0, 0.0 },
+		// LOD bias keeps the CPU (2 cores) and the GPU within budget.
+		{ "rendering/quality/lod_bias", 0, 1.0 },
+		// Physics: fewer solver iterations keep the two CPU cores responsive.
+		{ "physics/common/physics_ticks_per_second", 30, 0.0 },
+		{ "physics/2d/run_on_separate_thread", 0, 0.0 },
+		{ "physics/3d/run_on_separate_thread", 0, 0.0 },
 	};
 	for (const SettingValue &entry : values) {
-		if (ps->has_setting(entry.name)) {
-			ps->set_setting(entry.name, entry.value);
+		if (!ps->has_setting(entry.name)) {
+			continue;
 		}
+		// Some settings are floats and some are ints/bools; use whichever matches the setting.
+		if (ps->get_setting(entry.name).get_type() == Variant::FLOAT) {
+			ps->set_setting(entry.name, entry.float_value);
+		} else {
+			ps->set_setting(entry.name, entry.int_value);
+		}
+	}
+
+	// The DirectX (ANGLE) path is the one that actually works on DirectX 10 hardware.
+	if (ps->has_setting("rendering/gl_compatibility/driver.windows")) {
+		ps->set_setting("rendering/gl_compatibility/driver.windows", "opengl3_angle");
+	}
+	if (ps->has_setting("rendering/renderer/rendering_method")) {
+		ps->set_setting("rendering/renderer/rendering_method", "gl_compatibility");
 	}
 }

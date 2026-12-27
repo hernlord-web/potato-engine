@@ -254,7 +254,13 @@ Error EditorExportPlatformWindows::export_project(const Ref<EditorExportPreset> 
 	int export_angle = p_preset->get("application/export_angle");
 	bool include_angle_libs = false;
 	if (export_angle == 0) {
-		include_angle_libs = (String(get_project_setting(p_preset, "rendering/gl_compatibility/driver.windows")) == "opengl3_angle") && (String(get_project_setting(p_preset, "rendering/renderer/rendering_method")) == "gl_compatibility");
+		// Potato Engine by vamjoke: always ship the ANGLE runtime next to exported games that
+		// use the Compatibility renderer. On a DirectX 10 GPU (e.g. GeForce 9400 GT) the ANGLE
+		// Direct3D backend is the only reliable path to a working renderer, and the native
+		// OpenGL 3.3 driver may be missing entirely (Microsoft Basic Display Adapter = GL 1.1).
+		// Shipping the DLLs unconditionally means an exported game works on DirectX 10 out of
+		// the box, with no manual "copy libEGL.dll next to the .exe" step.
+		include_angle_libs = String(get_project_setting(p_preset, "rendering/renderer/rendering_method")) == "gl_compatibility";
 	} else if (export_angle == 1) {
 		include_angle_libs = true;
 	}

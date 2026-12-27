@@ -29,7 +29,9 @@ func _initialize() -> void:
 			check(str(PotatoProfile.get_brand()) == "Potato Engine", "PotatoProfile.get_brand()")
 			check(str(PotatoProfile.get_author()) == "vamjoke", "PotatoProfile.get_author()")
 			check(str(PotatoProfile.get_recommended_renderer()) == "gl_compatibility", "PotatoProfile.get_recommended_renderer()")
-			check(str(PotatoProfile.get_recommended_driver()) == "opengl3", "PotatoProfile.get_recommended_driver()")
+			# Potato Engine 1.2.0: the recommended Windows driver is the DirectX (ANGLE) one,
+			# so a GeForce 9400 GT runs without NVIDIA's legacy OpenGL 3.3 driver.
+			check(str(PotatoProfile.get_recommended_driver()) == "opengl3_angle", "PotatoProfile.get_recommended_driver() == opengl3_angle (DirectX 10 path)")
 			check(str(PotatoProfile.get_cpu_baseline()).contains("SSE4.1"), "PotatoProfile.get_cpu_baseline()")
 			var hw: Dictionary = PotatoProfile.get_hardware_report()
 			check(hw.size() >= 6 and hw.get("brand", "") == "Potato Engine", "PotatoProfile.get_hardware_report()")
@@ -37,6 +39,10 @@ func _initialize() -> void:
 			PotatoProfile.apply_low_spec_preset()
 			check(int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")) == 1024, "Low-spec shadow size preset = 1024")
 			check(int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")) == 0, "Low-spec MSAA 3D preset = 0")
+			# The low-spec preset must also select the DirectX (ANGLE) driver on Windows.
+			check(str(ProjectSettings.get_setting("rendering/gl_compatibility/driver.windows")) == "opengl3_angle", "Low-spec preset selects opengl3_angle (DirectX) on Windows")
+			# Engine version must be the 1.2.0 release line.
+			check(str(Engine.get_version_info().get("string", "")).begins_with("1.2"), "Engine version is 1.2.x (got: " + str(Engine.get_version_info().get("string", "")) + ")")
 
 	# Verify broad class registration (no stubs, full engine).
 	var all_classes := ClassDB.get_class_list()

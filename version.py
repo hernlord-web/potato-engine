@@ -1,9 +1,9 @@
 short_name = "potato"
 name = "Potato Engine"
-major = 4
-minor = 9
+major = 1
+minor = 2
 patch = 0
-status = "dev"
+status = "stable"
 module_config = ""
-website = "https://github.com/vamjoke/potato-engine"
+website = "https://github.com/hernlord-web/potato-engine"
 docs = "latest"
